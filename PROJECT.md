@@ -1,6 +1,6 @@
 # PagsusulitLumina: Timed Online Quiz
 
-**Developer:** Joffrey Plaza (BSIT-3A) · **Users:** Instructor, Student
+**Developer:** Joffrey Plaza (BSIT-3A) · **Users:** Instructor, Student  
 **Final pull request deadline:** Friday, December 4
 
 ---
@@ -23,7 +23,7 @@ To develop a quiz system that enforces the time limit and checks answers on the 
 - Key feature: the timer starts on the server when the student begins, answers sent after time is up are rejected, and scores are computed on the server. Correct answers are never sent to the browser
 - Search or filter on the main list, with pagination once records pass 20
 
-**Main CRUD resources (minimum):** Quizzes, Questions, Attempts
+**Main CRUD resources (minimum):** Quizzes, Questions, Attempts  
 **Key feature beyond CRUD:** The timer starts on the server when the student begins, answers sent after time is up are rejected, and scores are computed on the server. Correct answers are never sent to the browser
 
 ## Who can do what
