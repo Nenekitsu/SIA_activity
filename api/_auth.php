@@ -1,7 +1,7 @@
 <?php
 // Session + role helpers and small shared helpers.
 // Every protected endpoint starts with:
-//   require __DIR__ . '/auth.php';
+//   require __DIR__ . '/_auth.php';
 //   $user = require_role('instructor');   // or 'student', or require_login()
 declare(strict_types=1);
 

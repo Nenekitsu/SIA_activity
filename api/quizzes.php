@@ -13,13 +13,13 @@
 // receive questions or answers from this file.
 //
 // How the safety works:
-//   1. The role comes from the server SESSION (auth.php), not from anything React sends.
+//   1. The role comes from the server SESSION (_auth.php), not from anything React sends.
 //   2. Instructor queries always include "instructor_id = ?" with the session's id,
 //      so an instructor can only see or change their OWN quizzes.
 //   3. All input is validated here on the server, and every query uses ? placeholders.
 declare(strict_types=1);
 
-require __DIR__ . '/auth.php';
+require __DIR__ . '/_auth.php';
 
 $user   = require_login();
 $method = $_SERVER['REQUEST_METHOD'];

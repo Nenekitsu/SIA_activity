@@ -23,7 +23,7 @@
 //   5. ROLES: students can only touch their own attempts (a.student_id = my id).
 //      Instructors can only see or delete attempts on quizzes they own (q.instructor_id = my id).
 declare(strict_types=1);
-require __DIR__ . '/auth.php';
+require __DIR__ . '/_auth.php';
 
 const GRACE_SECONDS = 5;   // small allowance for network delay
 

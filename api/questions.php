@@ -15,7 +15,7 @@
 // so every check goes through the quizzes table (instructor_id = my id).
 declare(strict_types=1);
 
-require __DIR__ . '/auth.php';
+require __DIR__ . '/_auth.php';
 
 $user   = require_role('instructor');
 $method = $_SERVER['REQUEST_METHOD'];
@@ -72,7 +72,7 @@ switch ($method) {
 
         $quizId = (int)($_GET['quiz_id'] ?? 0);
         if (!$quizId) json_out(['error' => 'Missing quiz_id'], 400);
-        owned_quiz($quizId, $user['id']);   // 404 if it is not my quiz (from auth.php)
+        owned_quiz($quizId, $user['id']);   // 404 if it is not my quiz (from _auth.php)
 
         $stmt = db()->prepare(
             'SELECT id, quiz_id, question_text, choice_a, choice_b, choice_c, choice_d, correct_choice, points
@@ -85,7 +85,7 @@ switch ($method) {
         $in     = json_in();
         $quizId = (int)($in['quiz_id'] ?? 0);
         if (!$quizId) json_out(['error' => 'Missing quiz_id'], 400);
-        owned_quiz($quizId, $user['id']);   // 404 if it is not my quiz (from auth.php)
+        owned_quiz($quizId, $user['id']);   // 404 if it is not my quiz (from _auth.php)
 
         [$text, $a, $b, $c, $d, $correct, $points] = validated_question($in);
         $stmt = db()->prepare(

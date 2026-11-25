@@ -1,7 +1,7 @@
 <?php
 // POST {email, password} -> starts a session
 declare(strict_types=1);
-require __DIR__ . '/auth.php';
+require __DIR__ . '/_auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['error' => 'Method not allowed'], 405);
 
