@@ -78,9 +78,9 @@ CREATE TABLE attempt_answers (
 -- Use the same hash for all three sample users. Hashes only, no plain passwords.
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-  (1, 'Sample Instructor', 'instructor@example.com', 'PASTE_HASH_HERE', 'instructor'),
-  (2, 'Sample Student One', 'student1@example.com',   'PASTE_HASH_HERE', 'student'),
-  (3, 'Sample Student Two', 'student2@example.com',   'PASTE_HASH_HERE', 'student');
+  (1, 'Sample Instructor', 'instructor@example.com', '$2y$12$zTD.jQrvTHYgrnptEhCU2egCX09BBSHCxsX.TvnoLwR5.BMs8alC6', 'instructor'),
+  (2, 'Sample Student One', 'student1@example.com',   '$2y$12$zTD.jQrvTHYgrnptEhCU2egCX09BBSHCxsX.TvnoLwR5.BMs8alC6', 'student'),
+  (3, 'Sample Student Two', 'student2@example.com',   '$2y$12$zTD.jQrvTHYgrnptEhCU2egCX09BBSHCxsX.TvnoLwR5.BMs8alC6', 'student');
 
 -- Opens now-ish and stays open for a year, so it is always testable.
 INSERT INTO quizzes (id, instructor_id, title, description, time_limit_minutes, opens_at, closes_at) VALUES

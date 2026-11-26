@@ -1,16 +1,204 @@
-:root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1b; background: #f6f5f1; }
-body { margin: 0; }
-.wrap { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
-h1 { margin: 0 0 4px; letter-spacing: -.02em; }
-.muted { color: #6b6a65; }
-.staging { background: #fff4d6; color: #9a6700; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
-.row { display: flex; gap: 8px; margin: 16px 0; }
-.row input { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
-button { padding: 9px 14px; border-radius: 8px; border: 1px solid #1f6f5c; background: #1f6f5c; color: #fff; font: inherit; cursor: pointer; }
-button.ghost { background: transparent; color: #1f6f5c; }
-button.danger { color: #b3261e; border-color: #b3261e; }
-.error { color: #b3261e; }
-.list { list-style: none; padding: 0; display: grid; gap: 8px; }
-.list li { background: #fff; border: 1px solid #e3e1da; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.list li .row { margin: 0; flex: 1; }
-.actions { display: flex; gap: 6px; }
+/* App.css: the styles for the whole app. Each line has a short note on what it does. */
+
+/* Design tokens: the colors and font are defined once here and reused everywhere with var(--name). */
+:root {
+  --paper: #f2f5f7; /* page background: a cool off-white */
+  --surface: #ffffff; /* background of the top bar, the list and the inputs */
+  --ink: #10303a; /* main text color: a deep blue-green */
+  --ink-soft: #4a6670; /* quieter text for details */
+  --line: #d5dee3; /* thin borders and dividers */
+  --lamp: #f2b705; /* the amber accent, used for the clock and the Open badge */
+  --lamp-ink: #3b2d00; /* dark text that stays readable on the amber */
+  --danger: #b3261e; /* error messages */
+  --focus: #1b6f84; /* the outline shown when navigating with the keyboard */
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; /* system fonts: fast and nothing to download */
+  color: var(--ink); /* default text color */
+  background: var(--paper); /* default background */
+}
+* { box-sizing: border-box; } /* padding and borders count inside an element's width, which makes layouts easier */
+body { margin: 0; background: var(--paper); line-height: 1.5; } /* remove the default page margin; comfortable line spacing */
+h1 { font-size: 1.6rem; margin: 0 0 1rem; } /* main headings */
+h2 { font-size: 1.05rem; margin: 0 0 .15rem; } /* quiz titles in the list */
+p { margin: 0 0 .35rem; } /* small space under paragraphs */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } /* a clear outline for keyboard users */
+
+/* Buttons */
+button { font: inherit; cursor: pointer; border-radius: 6px; } /* match the page font; hand cursor; slightly rounded */
+button:disabled { opacity: .6; cursor: wait; } /* faded while a request is running */
+.primary { background: var(--ink); color: #fff; border: 0; padding: .7rem 1rem; font-weight: 600; } /* the main action button */
+.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .35rem .75rem; } /* a quiet outlined button (Log out) */
+.link { background: none; border: 0; color: var(--focus); padding: .25rem 0; text-align: left; text-decoration: underline; } /* a button that looks like a link */
+
+/* Messages */
+.status { padding: 2rem 1rem; color: var(--ink-soft); } /* loading and empty-state text */
+.error { color: var(--danger); font-weight: 600; } /* error messages stand out */
+
+/* Top bar */
+.topbar {
+  display: flex; /* put the brand and user info in one row */
+  flex-wrap: wrap; /* wrap onto two lines on narrow phones */
+  gap: .5rem 1rem; /* space between wrapped rows and between items */
+  align-items: center; /* line items up vertically */
+  justify-content: space-between; /* brand on the left, user info on the right */
+  padding: .75rem 1.25rem; /* space inside the bar */
+  background: var(--surface); /* white bar */
+  border-bottom: 1px solid var(--line); /* a thin line under it */
+}
+.brand { font-size: 1.1rem; } /* the app name */
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; } /* name, role badge and Log out in a row that can wrap */
+.badge { padding: .1rem .55rem; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; color: var(--ink-soft); } /* a small pill label */
+.badge.open { background: var(--lamp); border-color: var(--lamp); color: var(--lamp-ink); font-weight: 600; } /* the amber pill for "Open" */
+.page { max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; } /* centered content area with a readable width */
+
+/* Quiz list: rows separated by lines instead of cards */
+.quiz-list {
+  list-style: none; /* remove the bullet points */
+  margin: 0; /* no outer space */
+  padding: 0; /* no inner space */
+  background: var(--surface); /* white list */
+  border: 1px solid var(--line); /* thin border */
+  border-radius: 8px; /* slightly rounded corners */
+}
+.quiz-list li {
+  display: flex; /* title area and status area side by side */
+  flex-wrap: wrap; /* stack them on a narrow phone */
+  gap: .75rem 1.5rem; /* space between the two areas */
+  justify-content: space-between; /* push the status to the right */
+  padding: 1rem 1.1rem; /* space inside each row */
+}
+.quiz-list li + li { border-top: 1px solid var(--line); } /* a divider between rows, but not above the first */
+.meta { color: var(--ink-soft); font-size: .9rem; } /* the time limit and dates line */
+.side { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; color: var(--ink-soft); } /* status info stacked vertically */
+
+/* Login page: the big clock is the one memorable element */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1fr; } /* full height; one column on a phone */
+.login-art {
+  background: var(--ink); /* dark panel */
+  color: #fff; /* white text */
+  display: flex; /* stack the clock and caption */
+  flex-direction: column; /* vertically */
+  justify-content: center; /* centered in the panel */
+  padding: 2rem 1.5rem; /* space inside */
+}
+.clock {
+  color: var(--lamp); /* amber numerals */
+  font-size: clamp(3.5rem, 18vw, 7rem); /* big, but scales between phone and laptop */
+  font-weight: 700; /* bold */
+  line-height: 1; /* tight spacing */
+  font-variant-numeric: tabular-nums; /* every digit the same width, like a real timer */
+  letter-spacing: -.02em; /* slightly tighter letters */
+}
+.login-art p { max-width: 28ch; margin-top: 1rem; opacity: .85; } /* a short caption, not too wide, slightly faded */
+.login-form {
+  display: flex; /* stack the fields */
+  flex-direction: column; /* vertically */
+  gap: 1rem; /* space between fields */
+  padding: 2rem 1.5rem; /* space inside */
+  max-width: 26rem; /* keep the form from stretching too wide */
+  width: 100%; /* but use the full width on a phone */
+  margin: 0 auto; /* center it horizontally */
+  justify-content: center; /* center it vertically */
+}
+.login-form label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; } /* label text above its input */
+.login-form input { font: inherit; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); } /* roomy, easy-to-tap inputs */
+.login-form small { font-weight: 400; color: var(--ink-soft); } /* the small hint under the password */
+
+/* ---- Navigation tabs in the top bar ---- */
+.tabs { display: flex; gap: .25rem; } /* two tabs side by side */
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: .4rem .7rem; color: var(--ink-soft); } /* a quiet tab */
+.tab.on { color: var(--ink); border-bottom-color: var(--lamp); font-weight: 600; } /* the current tab gets the amber underline */
+
+/* ---- Page heading with an action button on the right ---- */
+.heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; } /* title left, button right */
+.heading-row h1 { margin: 0; } /* the row handles the spacing */
+.section { margin: 2rem 0 .75rem; } /* a heading above the question list */
+
+/* ---- Search bar ---- */
+.toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; } /* search box, filter and button in one row */
+.toolbar input { flex: 1 1 14rem; } /* the search box takes the free space */
+
+/* ---- Forms (new quiz, questions) ---- */
+.form { display: grid; gap: 1rem; max-width: 36rem; margin-bottom: 1.5rem; } /* stacked fields */
+.form label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; } /* label text above its field */
+.form input, .form textarea, .form select, .toolbar input, .toolbar select {
+  font: inherit; /* match the page font */
+  padding: .6rem .7rem; /* roomy and easy to tap */
+  border: 1px solid var(--line); /* thin border */
+  border-radius: 6px; /* slightly rounded */
+  background: var(--surface); /* white */
+  color: inherit; /* normal text color */
+}
+.form .two { display: grid; grid-template-columns: 1fr; gap: 1rem; } /* two fields: stacked on a phone */
+@media (min-width: 600px) { .form .two { grid-template-columns: 1fr 1fr; } } /* side by side on a laptop */
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; } /* a row of buttons */
+.danger { background: transparent; color: var(--danger); border: 1px solid var(--line); padding: .35rem .75rem; } /* a quiet red button for deleting */
+
+/* ---- Question list (instructor) ---- */
+.question-list { padding-left: 1.25rem; } /* numbered list */
+.question-list > li { margin-bottom: 1.25rem; } /* space between questions */
+.question-list ul, .review ul { list-style: none; padding: 0; margin: .4rem 0 .6rem; display: grid; gap: .25rem; } /* the A to D choices */
+.key { font-weight: 600; } /* the correct answer is bold */
+
+/* ---- Taking a quiz ---- */
+.timer {
+  position: sticky; /* stays visible while scrolling */
+  top: 0; /* stuck to the top of the screen */
+  z-index: 5; /* above the questions */
+  display: flex; /* quiz title left, clock right */
+  justify-content: space-between; /* push them apart */
+  align-items: center; /* line up vertically */
+  gap: 1rem; /* space between */
+  padding: .6rem 1rem; /* space inside */
+  margin-bottom: 1rem; /* space below */
+  background: var(--ink); /* dark bar */
+  color: #fff; /* white title */
+  border-radius: 8px; /* slightly rounded */
+}
+.timer strong { color: var(--lamp); font-size: 1.6rem; font-variant-numeric: tabular-nums; } /* amber numerals, equal-width digits */
+.timer.low { background: var(--danger); } /* the bar turns red in the last minute */
+.timer.low strong { color: #fff; } /* white numerals stay readable on red */
+.question { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 .9rem; } /* one box per question */
+.question legend { font-weight: 700; padding: 0 .3rem; } /* the "Question 1" label */
+.choice { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 6px; margin-top: .4rem; cursor: pointer; } /* a big tappable row per choice */
+.choice:has(input:checked) { border-color: var(--focus); background: #e8f3f6; } /* highlight the chosen answer */
+.choice input { margin-top: .3rem; } /* line the radio dot up with the first text line */
+
+/* ---- Result and review ---- */
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; margin-bottom: 1.25rem; } /* the score box */
+.score { font-size: 2.4rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } /* the big score */
+.score span { font-size: 1rem; font-weight: 400; color: var(--ink-soft); } /* "/ 3 points" is smaller */
+.score-small { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; } /* the score in a list row */
+.review { padding-left: 1.25rem; } /* numbered answers */
+.review > li { margin-bottom: 1.1rem; } /* space between answers */
+.review li.pick { padding: .2rem .5rem; border-left: 4px solid; } /* the student's pick gets a side bar */
+.review li.pick.ok { border-color: #1e7b3a; background: #e8f5ec; } /* correct: green */
+.review li.pick.bad { border-color: var(--danger); background: #fbe9e7; } /* wrong: red */
+.review li.key { padding: .2rem .5rem; border-left: 4px solid #1e7b3a; } /* the correct answer (shown to instructors) */
+
+/* ---- Pagination ---- */
+.pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.25rem; color: var(--ink-soft); } /* Previous, page number, Next */
+
+/* Sample accounts box on the login page */
+.demo { margin-top: .5rem; padding-top: 1rem; border-top: 1px solid var(--line); } /* a divider line separates it from the form */
+.demo-title { font-size: .9rem; color: var(--ink-soft); margin-bottom: .5rem; } /* a quiet heading */
+.demo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; } /* a plain stack of buttons with space between */
+.demo-btn {
+  width: 100%; /* each account button spans the form width */
+  display: flex; /* role name on the left, email on the right */
+  flex-wrap: wrap; /* stack them on a very narrow phone */
+  justify-content: space-between; /* push the two texts apart */
+  gap: .15rem 1rem; /* space between wrapped lines */
+  padding: .6rem .75rem; /* roomy and easy to tap */
+  background: var(--surface); /* white */
+  color: var(--ink); /* normal text color */
+  border: 1px dashed var(--line); /* dashed border hints that it is a shortcut, not a real field */
+  text-align: left; /* left-align the text */
+}
+.demo-btn:hover { border-color: var(--focus); } /* highlight the border when the mouse is over it */
+.demo-btn span { color: var(--ink-soft); font-size: .9rem; } /* the email is quieter than the role name */
+
+/* On screens 800px wide or more (laptops), put the clock panel and form side by side. */
+@media (min-width: 800px) {
+  .login { grid-template-columns: 1.1fr 1fr; } /* two columns: the art is a bit wider */
+  .login-art { padding: 3rem; } /* more space inside the art panel */
+}

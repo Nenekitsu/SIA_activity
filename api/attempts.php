@@ -4,7 +4,7 @@
 //   GET    ?id=&view=questions   -> the questions to answer, WITHOUT correct_choice (student)
 //   PUT    ?id= {answers:{"<question_id>":"A"}} -> SUBMIT (student). Rejected if time is up.
 //   GET    ?search=&page=        -> list (student: own attempts | instructor: attempts on own quizzes)
-//   GET    ?id=                  -> one attempt (student: own score | instructor: with answers)
+//   GET    ?id=                  -> one attempt (student: own score + own answers once finished | instructor: with answers and key)
 //   DELETE ?id=                  -> instructor deletes an attempt on their own quiz (lets a student retry)
 //
 // HOW THE TIMER WORKS (why a student can't cheat it):
@@ -78,7 +78,8 @@ switch ($method) {
                 if (!$a) json_out(['error' => 'Attempt not found'], 404);
 
                 $ans = db()->prepare(
-                    'SELECT qu.id AS question_id, qu.question_text, aa.selected_choice, aa.is_correct
+                    'SELECT qu.id AS question_id, qu.question_text, qu.choice_a, qu.choice_b, qu.choice_c, qu.choice_d,
+                            qu.correct_choice, qu.points, aa.selected_choice, aa.is_correct
                      FROM attempt_answers aa JOIN questions qu ON qu.id = aa.question_id
                      WHERE aa.attempt_id = ? ORDER BY qu.id'
                 );
@@ -109,7 +110,7 @@ switch ($method) {
             }
 
             $finished = $a['status'] !== 'in_progress';
-            json_out([
+            $out = [
                 'id' => (int)$a['id'],
                 'quiz_id' => (int)$a['quiz_id'],
                 'quiz_title' => $a['quiz_title'],
@@ -119,7 +120,20 @@ switch ($method) {
                 'score' => $finished ? (int)$a['score'] : null,
                 'total_points' => total_points((int)$a['quiz_id']),
                 'seconds_left' => $finished ? 0 : $a['seconds_left'],
-            ]);
+            ];
+            // After submitting, a student may review THEIR OWN answers and which were right or wrong.
+            // correct_choice is deliberately never selected: the answer key still never reaches the browser.
+            if ($finished) {
+                $ans = db()->prepare(
+                    'SELECT qu.id AS question_id, qu.question_text, qu.choice_a, qu.choice_b, qu.choice_c, qu.choice_d,
+                            qu.points, aa.selected_choice, aa.is_correct
+                     FROM attempt_answers aa JOIN questions qu ON qu.id = aa.question_id
+                     WHERE aa.attempt_id = ? ORDER BY qu.id'
+                );
+                $ans->execute([$id]);
+                $out['answers'] = $ans->fetchAll();
+            }
+            json_out($out);
         }
 
         // List with search + pagination
