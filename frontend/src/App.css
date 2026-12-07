@@ -73,32 +73,22 @@ button:disabled { opacity: .6; cursor: wait; } /* faded while a request is runni
 /* Login page: the big clock is the one memorable element */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1fr; } /* full height; one column on a phone */
 .login-art {
-  background: var(--ink); /* dark panel */
-  color: #fff; /* white text */
-  display: flex; /* stack the clock and caption */
-  flex-direction: column; /* vertically */
-  justify-content: center; /* centered in the panel */
-  padding: 2rem 1.5rem; /* space inside */
+  background:
+    linear-gradient(rgba(9, 29, 36, .35), rgba(9, 29, 36, .35)), /* a light dark layer so white text stays readable */
+    url('/banner.jpg') right center / cover no-repeat;           /* the banner, anchored right so the clock stays visible */
+  color: #fff;               /* white text */
+  display: flex;             /* stack the title and caption */
+  flex-direction: column;
+  justify-content: flex-end; /* put the text at the bottom left, away from the clock */
+  min-height: 13rem;         /* on a phone, the banner shows as a strip above the form */
+  padding: 2rem 1.5rem;
 }
-.clock {
-  color: var(--lamp); /* amber numerals */
-  font-size: clamp(3.5rem, 18vw, 7rem); /* big, but scales between phone and laptop */
-  font-weight: 700; /* bold */
-  line-height: 1; /* tight spacing */
-  font-variant-numeric: tabular-nums; /* every digit the same width, like a real timer */
-  letter-spacing: -.02em; /* slightly tighter letters */
+.art-title {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.8rem, 5vw, 3rem); /* grows with the screen, within limits */
+  letter-spacing: -.02em;
 }
-.login-art p { max-width: 28ch; margin-top: 1rem; opacity: .85; } /* a short caption, not too wide, slightly faded */
-.login-form {
-  display: flex; /* stack the fields */
-  flex-direction: column; /* vertically */
-  gap: 1rem; /* space between fields */
-  padding: 2rem 1.5rem; /* space inside */
-  max-width: 26rem; /* keep the form from stretching too wide */
-  width: 100%; /* but use the full width on a phone */
-  margin: 0 auto; /* center it horizontally */
-  justify-content: center; /* center it vertically */
-}
+.login-art p { max-width: 28ch; margin: 0; opacity: .85; }
 .login-form label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; } /* label text above its input */
 .login-form input { font: inherit; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); } /* roomy, easy-to-tap inputs */
 .login-form small { font-weight: 400; color: var(--ink-soft); } /* the small hint under the password */
@@ -201,4 +191,41 @@ button:disabled { opacity: .6; cursor: wait; } /* faded while a request is runni
 @media (min-width: 800px) {
   .login { grid-template-columns: 1.1fr 1fr; } /* two columns: the art is a bit wider */
   .login-art { padding: 3rem; } /* more space inside the art panel */
+}
+/* ---- Login page layout (final version, keep this at the end of the file) ---- */
+.login {
+  min-height: 100vh;               /* the page fills the whole screen height */
+  display: grid;                   /* the panel and the form are grid cells */
+  grid-template-columns: 1fr;      /* phone: one column, panel on top */
+}
+
+.login-art {
+  background:
+    linear-gradient(to top, rgba(9, 29, 36, .9), rgba(9, 29, 36, 0) 45%), /* dark fade at the bottom so the title stays readable */
+    url('/login-art.jpg') center / cover no-repeat;                         /* the tall clock picture, centered */
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;       /* title and caption sit at the bottom */
+  min-height: 15rem;               /* on a phone the picture becomes a strip above the form */
+  padding: 2rem 1.5rem;
+}
+.art-title { margin: 0 0 .5rem; font-size: clamp(1.8rem, 5vw, 3rem); letter-spacing: -.02em; }
+.login-art p { max-width: 28ch; margin: 0; opacity: .85; }
+
+.login-form {
+  display: flex;                   /* stack the fields vertically */
+  flex-direction: column;
+  gap: 1rem;                       /* space between the fields */
+  justify-content: center;         /* center the form vertically in its column */
+  width: 100%;
+  max-width: 26rem;                /* keep the form a comfortable width */
+  margin: 0 auto;                  /* center it horizontally */
+  padding: 2rem 1.5rem;
+}
+.login-form h1 { margin: 0; }
+
+@media (min-width: 800px) {
+  .login { grid-template-columns: 1.1fr 1fr; }  /* laptop: picture on the left, form on the right */
+  .login-art { padding: 3rem; }
 }

@@ -52,10 +52,8 @@ export default function Login({ onLoggedIn }) {
     // The full-page layout: art panel on one side, form on the other (stacked on a phone).
     <div className="login">
       {/* The big clock panel. aria-hidden hides it from screen readers because it is decoration. */}
-      <section className="login-art" aria-hidden="true">
-        {/* A fake countdown that shows the idea of the app: a timer. */}
-        <div className="clock">09:59</div>
-        {/* A short sentence that explains the key feature. */}
+      <section className="login-art">
+        <h2 className="art-title">PagsusulitLumina</h2>
         <p>The clock is kept by the server, not by your browser.</p>
       </section>
 
